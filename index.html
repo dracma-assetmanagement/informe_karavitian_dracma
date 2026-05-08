@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informe de Gestión - DRACMA ESTRATEGIA DÓLAR</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --dracma-dark: #1a2332;
+            --dracma-blue: #00d4ff;
+            --dracma-cyan: #00a8cc;
+            --dracma-navy: #0f1923;
+            --text-light: #e8eef3;
+            --text-muted: #8b9cb0;
+            --border-subtle: #2a3847;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            color: var(--text-light);
+            background: linear-gradient(135deg, #0f1923 0%, #1a2332 50%, #0f1923 100%);
+            line-height: 1.6;
+            padding: 0;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: var(--dracma-dark);
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #1a2332 0%, #0f1923 100%);
+            padding: 80px 60px;
+            position: relative;
+            overflow: hidden;
+            border-bottom: 3px solid var(--dracma-blue);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, rgba(0, 212, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -40%;
+            left: -5%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(0, 168, 204, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        .logo-section {
+            position: relative;
+            z-index: 2;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            font-size: 2.8em;
+            font-weight: 800;
+            color: white;
+            letter-spacing: 2px;
+        }
+
+        .logo-subtitle {
+            font-size: 1.1em;
+            color: var(--text-muted);
+            font-weight: 300;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        h1 {
+            font-size: 3.2em;
+            font-weight: 800;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+            color: white;
+        }
+
+        .subtitle {
+            font-size: 1.6em;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: var(--dracma-blue);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-info {
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .date-badge {
+            background: rgba(0, 212, 255, 0.15);
+            border: 1px solid var(--dracma-blue);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 500;
+            color: var(--dracma-blue);
+        }
+
+        .currency-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            color: var(--text-muted);
+        }
+
+        /* Content */
+        .content {
+            padding: 60px;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 30px;
+            margin: 50px 0;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.08) 0%, rgba(26, 35, 50, 0.6) 100%);
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .summary-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--dracma-blue) 0%, var(--dracma-cyan) 100%);
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 212, 255, 0.2);
+            border-color: var(--dracma-blue);
+        }
+
+        .summary-card h3 {
+            font-size: 0.85em;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 18px;
+            font-weight: 600;
+        }
+
+        .summary-card .value {
+            font-size: 2.6em;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .summary-card .percentage {
+            font-size: 0.9em;
+            color: var(--dracma-blue);
+            font-weight: 500;
+        }
+
+        /* Section Headers */
+        h2 {
+            font-size: 2.2em;
+            color: white;
+            margin: 60px 0 35px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border-subtle);
+            font-weight: 700;
+            position: relative;
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 120px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--dracma-blue) 0%, transparent 100%);
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 40px;
+            margin: 40px 0;
+        }
+
+        .chart-container {
+            background: rgba(26, 35, 50, 0.4);
+            padding: 35px;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            transition: all 0.3s ease;
+        }
+
+        .chart-container:hover {
+            border-color: var(--dracma-blue);
+            box-shadow: 0 8px 30px rgba(0, 212, 255, 0.1);
+        }
+
+        .chart-container h3 {
+            font-size: 1.3em;
+            color: var(--dracma-blue);
+            margin-bottom: 30px;
+            font-weight: 600;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin: 35px 0;
+            border-radius: 16px;
+            border: 1px solid var(--border-subtle);
+            background: rgba(26, 35, 50, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.15) 0%, rgba(0, 168, 204, 0.1) 100%);
+        }
+
+        th {
+            padding: 20px 18px;
+            text-align: left;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.8em;
+            letter-spacing: 1px;
+            color: var(--dracma-blue);
+            border-bottom: 2px solid var(--border-subtle);
+        }
+
+        td {
+            padding: 18px;
+            border-bottom: 1px solid rgba(42, 56, 71, 0.5);
+            color: var(--text-light);
+            font-size: 0.95em;
+        }
+
+        tbody tr {
+            transition: all 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .positive {
+            color: #00ff88;
+            font-weight: 700;
+        }
+
+        .negative {
+            color: #ff4757;
+            font-weight: 700;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-soberano {
+            background: rgba(0, 255, 136, 0.15);
+            color: #00ff88;
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+
+        .badge-corporativo {
+            background: rgba(0, 212, 255, 0.15);
+            color: var(--dracma-blue);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+
+        /* Highlight Box */
+        .highlight-box {
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(26, 35, 50, 0.5) 100%);
+            border-left: 4px solid var(--dracma-blue);
+            padding: 30px;
+            margin: 40px 0;
+            border-radius: 12px;
+            font-size: 1.05em;
+            line-height: 1.8;
+        }
+
+        .highlight-box strong {
+            color: var(--dracma-blue);
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            background: var(--dracma-navy);
+            color: var(--text-muted);
+            padding: 50px 60px;
+            text-align: center;
+            font-size: 0.95em;
+            border-top: 2px solid var(--border-subtle);
+        }
+
+        footer .footer-logo {
+            font-size: 1.8em;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+
+        footer .footer-subtitle {
+            color: var(--dracma-blue);
+            font-size: 0.9em;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 30px;
+        }
+
+        footer p {
+            margin: 10px 0;
+            color: var(--text-muted);
+        }
+
+        footer .team {
+            color: white;
+            font-weight: 600;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 50px 30px;
+            }
+            h1 {
+                font-size: 2.2em;
+            }
+            .content {
+                padding: 40px 30px;
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-section">
+                <div class="logo">Dracma</div>
+                <div class="logo-subtitle">ASSET MANAGEMENT</div>
+            </div>
+            <h1>INFORME DE GESTIÓN</h1>
+            <div class="subtitle">DRACMA ESTRATEGIA DÓLAR</div>
+            <div class="header-info">
+                <div class="date-badge">📅 7 de mayo de 2026</div>
+                <div class="currency-badge">💵 Valores expresados en USD</div>
+            </div>
+        </header>
+
+        <div class="content">
+            <!-- Resumen Ejecutivo -->
+            <h2>📊 Resumen Ejecutivo</h2>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>Activo Total</h3>
+                    <div class="value">USD 8,80M</div>
+                    <div class="percentage">100% del portafolio</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Valor Patrimonial</h3>
+                    <div class="value">USD 8,79M</div>
+                    <div class="percentage">Patrimonio Neto del Fondo</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Inversiones</h3>
+                    <div class="value">USD 8,79M</div>
+                    <div class="percentage">99,82% del activo total</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Disponibilidades</h3>
+                    <div class="value">USD 45,8K</div>
+                    <div class="percentage">0,52% del activo total</div>
+                </div>
+            </div>
+
+            <!-- Rendimientos del Fondo -->
+            <h2>📈 Performance del Fondo - Clase E</h2>
+            <div class="summary-grid">
+                <div class="summary-card">
+                    <h3>Rendimiento Diario</h3>
+                    <div class="value positive">+0,03%</div>
+                    <div class="percentage">Variación del 06/05 al 07/05/2026</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Rendimiento Mensual</h3>
+                    <div class="value positive">+0,07%</div>
+                    <div class="percentage">Variación desde 30/04/2026</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Rendimiento Anual (YTD)</h3>
+                    <div class="value positive">+2,67%</div>
+                    <div class="percentage">Desde cierre 2025</div>
+                </div>
+                <div class="summary-card">
+                    <h3>TNA (YTD Anualizado)</h3>
+                    <div class="value positive">+7,67%</div>
+                    <div class="percentage">Tasa Nominal Anual proyectada</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Rendimiento Acumulado</h3>
+                    <div class="value positive">+11,32%</div>
+                    <div class="percentage">Desde inicio (11/03/2025)</div>
+                </div>
+            </div>
+
+            <div class="summary-grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); margin-top: 30px;">
+                <div class="summary-card">
+                    <h3>Valor Cuotaparte Actual</h3>
+                    <div class="value">1.113,20</div>
+                    <div class="percentage">Al 07/05/2026</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Valor Cuotaparte Inicial</h3>
+                    <div class="value">1.000,00</div>
+                    <div class="percentage">Al 11/03/2025</div>
+                </div>
+                <div class="summary-card">
+                    <h3>Total Partícipes</h3>
+                    <div class="value">1</div>
+                    <div class="percentage">Cuotapartes: 7.895.702</div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>💡 Análisis Estratégico:</strong> El fondo mantiene una cartera altamente diversificada con enfoque estratégico en instrumentos corporativos argentinos (57,48%), complementada con bonos soberanos de Argentina y Chile (39,86%). La alta exposición a obligaciones negociables de empresas líderes proporciona un balance óptimo entre rendimiento y gestión de riesgo. El portafolio incluye sectores clave como energía, servicios financieros, agroindustria y tecnología.
+            </div>
+
+            <!-- Gráficos de Composición -->
+            <h2>📈 Composición de la Cartera</h2>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Distribución por Tipo de Instrumento</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chartTipo"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Distribución Geográfica</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chartPais"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Exposición: Soberanos vs Corporativos</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chartSoberano"></canvas>
+                    </div>
+                </div>
+                <div class="chart-container">
+                    <h3>Top 10 Obligaciones Negociables</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="chartONDetalle"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Rendimientos -->
+            <h2>💰 Análisis de Performance</h2>
+            <div class="chart-container" style="margin: 30px 0;">
+                <h3>Rendimiento por Instrumento - Top 15</h3>
+                <div style="height: 600px;">
+                    <canvas id="chartRendimiento"></canvas>
+                </div>
+            </div>
+
+            <!-- Tabla de Obligaciones Negociables -->
+            <h2>🏢 Cartera de Obligaciones Negociables</h2>
+            <div class="table-container">
+                <table id="tableON">
+                    <thead>
+                        <tr>
+                            <th>Emisor</th>
+                            <th class="text-right">Valor (USD)</th>
+                            <th class="text-right">% del PN</th>
+                            <th class="text-right">Rendimiento</th>
+                            <th class="text-right">Vencimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableONBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Tabla de Bonos Soberanos -->
+            <h2>🏛️ Cartera de Bonos Soberanos</h2>
+            <div class="table-container">
+                <table id="tableBonos">
+                    <thead>
+                        <tr>
+                            <th>Denominación</th>
+                            <th>País</th>
+                            <th class="text-right">Valor (USD)</th>
+                            <th class="text-right">% del PN</th>
+                            <th class="text-right">Rendimiento</th>
+                            <th class="text-right">Vencimiento</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBonosBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Composición Detallada -->
+            <h2>📋 Resumen de Composición</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Categoría</th>
+                            <th class="text-right">Valor (USD)</th>
+                            <th class="text-right">% del PN</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Obligaciones Negociables</td>
+                            <td class="text-right">5.052.040,88</td>
+                            <td class="text-right">57,48%</td>
+                        </tr>
+                        <tr>
+                            <td>Bonos Soberanos Argentina</td>
+                            <td class="text-right">2.339.317,82</td>
+                            <td class="text-right">26,62%</td>
+                        </tr>
+                        <tr>
+                            <td>Bonos Soberanos Chile</td>
+                            <td class="text-right">1.163.523,86</td>
+                            <td class="text-right">13,24%</td>
+                        </tr>
+                        <tr>
+                            <td>Fondos Comunes de Inversión</td>
+                            <td class="text-right">203.676,90</td>
+                            <td class="text-right">2,32%</td>
+                        </tr>
+                        <tr>
+                            <td>Cheques de Pago Diferido</td>
+                            <td class="text-right">29.836,91</td>
+                            <td class="text-right">0,34%</td>
+                        </tr>
+                        <tr style="background: rgba(0, 212, 255, 0.08); font-weight: 700;">
+                            <td><strong>Total Inversiones</strong></td>
+                            <td class="text-right"><strong>8.788.396,37</strong></td>
+                            <td class="text-right"><strong>100,00%</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-logo">Dracma</div>
+            <div class="footer-subtitle">ASSET MANAGEMENT</div>
+            <p class="team"><strong>Equipo de Asset Management</strong></p>
+            <p>Sociedad Gerente de FCI habilitada por CNV</p>
+            <p>Todos los importes están expresados en dólares estadounidenses (USD)</p>
+            <p style="margin-top: 20px; font-size: 0.85em;">Los valores de cuotapartes están expresados en miles. Las inversiones en FCI pueden generar ganancias o pérdidas, y los rendimientos pasados no garantizan resultados futuros.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Datos del informe
+        const data = {
+            "resumen": {
+                "activo": 8804035.26,
+                "inversiones": 8788559.43,
+                "disponibilidades": 45779.63,
+                "creditos": -30356.66,
+                "pasivo": -14866.67,
+                "patrimonio": 8789168.59,
+                "on_total": 5052040.88,
+                "bonos_total": 2339317.82,
+                "chile_total": 1163523.86,
+                "fci_total": 203676.90,
+                "cheques_total": 29836.91
+            },
+            "on": [
+                {"nombre": "ON Aluar Serie 7 - USD", "total": 282059.79, "pct": 3.21, "var": -7.73, "vencimiento": "12/10/2028"},
+                {"nombre": "ON ARCOR S.A.I.C CL. 2", "total": 41528.26, "pct": 0.47, "var": 1.76, "vencimiento": "06/10/2026"},
+                {"nombre": "ON BANCO CORDOBA C2", "total": 480246.0, "pct": 5.46, "var": 3.95, "vencimiento": "22/08/2026"},
+                {"nombre": "ON Banco Macro Clase G", "total": 142140.18, "pct": 1.62, "var": 0.6, "vencimiento": "23/06/2029"},
+                {"nombre": "ON Banco Macro Clase H", "total": 270000.0, "pct": 3.07, "var": 0.15, "vencimiento": "28/01/2031"},
+                {"nombre": "ON Capex C11", "total": 561440.0, "pct": 6.39, "var": 1.57, "vencimiento": "17/06/2028"},
+                {"nombre": "ON CENTRAL PUERTO CL.C", "total": 205160.0, "pct": 2.33, "var": 2.58, "vencimiento": "25/08/2029"},
+                {"nombre": "ON Cresud Serie 36 Clase 53", "total": 200171.29, "pct": 2.28, "var": 0.09, "vencimiento": "30/04/2030"},
+                {"nombre": "ON Edenor C10", "total": 32649.51, "pct": 0.37, "var": 4.81, "vencimiento": "29/04/2033"},
+                {"nombre": "ON John Deere C19", "total": 366800.0, "pct": 4.17, "var": -0.36, "vencimiento": "16/01/2029"},
+                {"nombre": "ON Pan American C35", "total": 327488.13, "pct": 3.73, "var": 1.85, "vencimiento": "27/09/2029"},
+                {"nombre": "ON Pluspetrol 2032", "total": 454823.82, "pct": 5.17, "var": 0.58, "vencimiento": "31/05/2032"},
+                {"nombre": "ON Pluspetrol Clase 6", "total": 256950.81, "pct": 2.92, "var": 2.78, "vencimiento": "28/02/2029"},
+                {"nombre": "ON Vista Gas C24", "total": 307590.07, "pct": 3.5, "var": -1.74, "vencimiento": "20/07/2026"},
+                {"nombre": "ON Vista Gas C29", "total": 260707.54, "pct": 2.97, "var": 0.18, "vencimiento": "10/06/2033"},
+                {"nombre": "ON YPF Clase 42", "total": 213591.91, "pct": 2.43, "var": 5.91, "vencimiento": "02/03/2029"},
+                {"nombre": "ON YPF Clase 43", "total": 247110.73, "pct": 2.81, "var": -1.16, "vencimiento": "14/04/2030"},
+                {"nombre": "ON YPF energia C20", "total": 185004.0, "pct": 2.1, "var": 3.21, "vencimiento": "22/11/2028"},
+                {"nombre": "ON YPF Luz C18", "total": 216578.82, "pct": 2.46, "var": 0.1, "vencimiento": "18/10/2032"}
+            ],
+            "bonos": [
+                {"nombre": "Bono Bopreal 2028 Serie 4", "total": 332760.77, "pct": 3.79, "var": -0.85, "vencimiento": "31/10/2028", "pais": "Argentina"},
+                {"nombre": "Bono Bopreal Serie 1 D", "total": 360104.56, "pct": 4.1, "var": 1.12, "vencimiento": "01/11/2027", "pais": "Argentina"},
+                {"nombre": "Bono AN29", "total": 277922.46, "pct": 3.16, "var": -0.58, "vencimiento": "30/11/2029", "pais": "Argentina"},
+                {"nombre": "Bono AO27", "total": 59305.96, "pct": 0.67, "var": 0.23, "vencimiento": "29/10/2027", "pais": "Argentina"},
+                {"nombre": "Bonos AE38", "total": 788832.81, "pct": 8.98, "var": 7.94, "vencimiento": "09/07/2038", "pais": "Argentina"},
+                {"nombre": "GD30", "total": 520391.25, "pct": 5.92, "var": 0.41, "vencimiento": "09/07/2030", "pais": "Argentina"}
+            ],
+            "bonos_chile": [
+                {"nombre": "Bono Soberano Chile 2029", "total": 104043.32, "pct": 1.18, "var": 5.55, "vencimiento": "22/01/2029", "pais": "Chile"},
+                {"nombre": "Bono Soberano Chile 2033", "total": 521766.78, "pct": 5.94, "var": 4.45, "vencimiento": "27/07/2033", "pais": "Chile"},
+                {"nombre": "Bono Soberano Chile 2036", "total": 537713.76, "pct": 6.12, "var": 5.39, "vencimiento": "05/01/2036", "pais": "Chile"}
+            ]
+        };
+
+        // Colores Dracma
+        const dracmaColors = {
+            primary: ['#00d4ff', '#00a8cc', '#0088aa', '#006888', '#004866'],
+            accent: ['#1a2332', '#2a3847', '#3a4857', '#4a5867', '#5a6877'],
+            gradient: ['#00ff88', '#00e67a', '#00cc6c', '#00b35e', '#009950', '#008042']
+        };
+
+        // Configuración común para todos los gráficos
+        const commonOptions = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: '#e8eef3',
+                        font: { size: 13, family: 'Montserrat', weight: '500' },
+                        padding: 20
+                    }
+                },
+                tooltip: {
+                    backgroundColor: 'rgba(26, 35, 50, 0.95)',
+                    titleColor: '#00d4ff',
+                    bodyColor: '#e8eef3',
+                    borderColor: '#00d4ff',
+                    borderWidth: 1,
+                    padding: 12,
+                    titleFont: { size: 14, family: 'Montserrat', weight: '700' },
+                    bodyFont: { size: 13, family: 'Montserrat' }
+                }
+            }
+        };
+
+        // Gráfico: Distribución por Tipo de Instrumento
+        new Chart(document.getElementById('chartTipo'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Obligaciones Negociables', 'Bonos Soberanos Arg.', 'Bonos Soberanos Chile', 'FCIs', 'Cheques'],
+                datasets: [{
+                    data: [
+                        data.resumen.on_total,
+                        data.resumen.bonos_total,
+                        data.resumen.chile_total,
+                        data.resumen.fci_total,
+                        data.resumen.cheques_total
+                    ],
+                    backgroundColor: ['#00d4ff', '#00a8cc', '#0088aa', '#006888', '#004866'],
+                    borderWidth: 3,
+                    borderColor: '#1a2332'
+                }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    ...commonOptions.plugins,
+                    tooltip: {
+                        ...commonOptions.plugins.tooltip,
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = ((value / total) * 100).toFixed(2);
+                                return context.label + ': USD ' + value.toLocaleString('es-AR', {maximumFractionDigits: 0}) + ' (' + pct + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico: Distribución por País
+        const totalArgentina = data.resumen.on_total + data.resumen.bonos_total + data.resumen.fci_total + data.resumen.cheques_total;
+        const totalChile = data.resumen.chile_total;
+        
+        new Chart(document.getElementById('chartPais'), {
+            type: 'pie',
+            data: {
+                labels: ['Argentina', 'Chile'],
+                datasets: [{
+                    data: [totalArgentina, totalChile],
+                    backgroundColor: ['#00d4ff', '#00a8cc'],
+                    borderWidth: 3,
+                    borderColor: '#1a2332'
+                }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    ...commonOptions.plugins,
+                    tooltip: {
+                        ...commonOptions.plugins.tooltip,
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = ((value / total) * 100).toFixed(2);
+                                return context.label + ': USD ' + value.toLocaleString('es-AR', {maximumFractionDigits: 0}) + ' (' + pct + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico: Soberanos vs No Soberanos
+        const totalSoberanos = data.resumen.bonos_total + data.resumen.chile_total;
+        const totalNoSoberanos = data.resumen.on_total + data.resumen.fci_total + data.resumen.cheques_total;
+        
+        new Chart(document.getElementById('chartSoberano'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Corporativos', 'Soberanos'],
+                datasets: [{
+                    data: [totalNoSoberanos, totalSoberanos],
+                    backgroundColor: ['#00d4ff', '#00a8cc'],
+                    borderWidth: 3,
+                    borderColor: '#1a2332'
+                }]
+            },
+            options: {
+                ...commonOptions,
+                plugins: {
+                    ...commonOptions.plugins,
+                    tooltip: {
+                        ...commonOptions.plugins.tooltip,
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const pct = ((value / total) * 100).toFixed(2);
+                                return context.label + ': USD ' + value.toLocaleString('es-AR', {maximumFractionDigits: 0}) + ' (' + pct + '%)';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico: Detalle ON (Top 10)
+        const topON = [...data.on].sort((a, b) => b.pct - a.pct).slice(0, 10);
+        
+        new Chart(document.getElementById('chartONDetalle'), {
+            type: 'bar',
+            data: {
+                labels: topON.map(item => item.nombre.split(' ').slice(0, 3).join(' ')),
+                datasets: [{
+                    label: '% del Patrimonio Neto',
+                    data: topON.map(item => item.pct),
+                    backgroundColor: '#00d4ff',
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                ...commonOptions,
+                indexAxis: 'y',
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        grid: { color: 'rgba(139, 156, 176, 0.1)' },
+                        ticks: { color: '#8b9cb0', font: { family: 'Montserrat' } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#e8eef3', font: { family: 'Montserrat', size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // Gráfico: Rendimiento (Top 15)
+        const allInstruments = [
+            ...data.on.map(item => ({...item, tipo: 'ON'})),
+            ...data.bonos.map(item => ({...item, tipo: 'Bono Arg'})),
+            ...data.bonos_chile.map(item => ({...item, tipo: 'Bono Chile'}))
+        ].sort((a, b) => b.var - a.var).slice(0, 15);
+        
+        new Chart(document.getElementById('chartRendimiento'), {
+            type: 'bar',
+            data: {
+                labels: allInstruments.map(item => item.nombre.split(' ').slice(0, 4).join(' ')),
+                datasets: [{
+                    label: 'Rendimiento (%)',
+                    data: allInstruments.map(item => item.var),
+                    backgroundColor: allInstruments.map(item => item.var >= 0 ? '#00ff88' : '#ff4757'),
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                ...commonOptions,
+                indexAxis: 'y',
+                plugins: {
+                    ...commonOptions.plugins,
+                    legend: { display: false }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'rgba(139, 156, 176, 0.1)' },
+                        ticks: { color: '#8b9cb0', font: { family: 'Montserrat' } }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { color: '#e8eef3', font: { family: 'Montserrat', size: 10 } }
+                    }
+                }
+            }
+        });
+
+        // Llenar tabla de ON
+        const tableONBody = document.getElementById('tableONBody');
+        data.on.forEach(item => {
+            const row = document.createElement('tr');
+            const varClass = item.var >= 0 ? 'positive' : 'negative';
+            const varSymbol = item.var >= 0 ? '+' : '';
+            row.innerHTML = `
+                <td>${item.nombre}</td>
+                <td class="text-right">$${item.total.toLocaleString('es-AR', {maximumFractionDigits: 0})}</td>
+                <td class="text-right">${item.pct.toFixed(2)}%</td>
+                <td class="text-right ${varClass}">${varSymbol}${item.var.toFixed(2)}%</td>
+                <td class="text-right">${item.vencimiento}</td>
+            `;
+            tableONBody.appendChild(row);
+        });
+
+        // Llenar tabla de Bonos
+        const tableBonosBody = document.getElementById('tableBonosBody');
+        const allBonos = [
+            ...data.bonos.map(item => ({...item})),
+            ...data.bonos_chile.map(item => ({...item}))
+        ];
+        
+        allBonos.forEach(item => {
+            const row = document.createElement('tr');
+            const varClass = item.var >= 0 ? 'positive' : 'negative';
+            const varSymbol = item.var >= 0 ? '+' : '';
+            const badgeClass = item.pais === 'Argentina' ? 'badge-soberano' : 'badge-corporativo';
+            row.innerHTML = `
+                <td>${item.nombre}</td>
+                <td><span class="badge ${badgeClass}">${item.pais}</span></td>
+                <td class="text-right">$${item.total.toLocaleString('es-AR', {maximumFractionDigits: 0})}</td>
+                <td class="text-right">${item.pct.toFixed(2)}%</td>
+                <td class="text-right ${varClass}">${varSymbol}${item.var.toFixed(2)}%</td>
+                <td class="text-right">${item.vencimiento}</td>
+            `;
+            tableBonosBody.appendChild(row);
+        });
+    </script>
+</body>
+</html>
